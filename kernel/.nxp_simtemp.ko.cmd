@@ -1,0 +1,1 @@
+cmd_/home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.ko := ld -r -m elf_x86_64  -z max-page-size=0x200000 -z noexecstack   --build-id  -T ./scripts/module-common.lds -o /home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.ko /home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o /home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.mod.o;  true
