@@ -46,6 +46,22 @@ static int simtemp_generate_temp(int mode)
     return (int)temp;
 }
 
+static enum hrtimer_restart simtemp_timer_callback(struct hrtimer *timer)
+{
+    int temp;
+
+    temp = simtemp_generate_temp(simdev.mode);
+    simdev.last_temp = temp;
+    simdev.sample_count++;
+
+    pr_debug("nxp_simtemp: timer -> temp=%d mC sample=%u\n",
+             temp, simdev.sample_count);
+
+    
+    hrtimer_forward_now(timer, simdev.interval);
+    return HRTIMER_RESTART;
+}
+
 static ssize_t nxp_simtemp_read(struct file *file, char __user *buf, size_t count, loff_t *ppos);
 
 static const struct file_operations nxp_simtemp_fops = {
@@ -56,7 +72,7 @@ static const struct file_operations nxp_simtemp_fops = {
 
 static ssize_t nxp_simtemp_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 {
-    int temp;
+    
     char temp_str[32];
     int len;
     int ret;
@@ -64,16 +80,14 @@ static ssize_t nxp_simtemp_read(struct file *file, char __user *buf, size_t coun
     if (*ppos > 0)
         return 0; 
 
-    temp = simtemp_generate_temp(simdev.mode);
-    len = snprintf(temp_str, sizeof(temp_str), "%d\n", temp);
+    len = snprintf(temp_str, sizeof(temp_str), "%d\n", simdev.last_temp);
 
-    pr_info("nxp_simtemp: sample[%u] -> temp = %d mC\n", simdev.sample_count, temp);
 
     ret = copy_to_user(buf, temp_str, len);
     if (ret)
         return -EFAULT;
 
-    simdev.sample_count++;
+    
     *ppos += len;
     return len;
 }
@@ -90,19 +104,27 @@ static int __init simtemp_init(void){
     
     simdev.sample_count = 0;
     simdev.mode = 1;
+    simdev.last_temp = 0;
+
+    simdev.interval = ktime_set(0, TIMER_INTERVAL_MS * 1E6); 
+    hrtimer_init(&simdev.timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
+    simdev.timer.function = simtemp_timer_callback;
+    hrtimer_start(&simdev.timer, simdev.interval, HRTIMER_MODE_REL);
     
 
     device = misc_register(&simdev.miscdev);
     
     if(device){
         pr_err("nxp_simtemp: Misc device fail registration");
+        hrtimer_cancel(&simdev.timer);
     }
-    pr_info("nxp_simtemp: Module /dev/%s Correctly loaded\n", DEVICE_NAME);
+    pr_info("nxp_simtemp: Module /dev/%s Correctly loaded with %d ms\n", DEVICE_NAME, TIMER_INTERVAL_MS);
     return 0;
 }
 
 static void __exit simtemp_exit(void){
 
+    hrtimer_cancel(&simdev.timer);
     misc_deregister(&simdev.miscdev);
     pr_info("nxp_simtemp: Module Unloaded\n");
 }
@@ -113,4 +135,4 @@ module_exit(simtemp_exit);
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Eduardo Francisco Sanchez Ocampo");
 MODULE_DESCRIPTION("Temperature Simulation");
-MODULE_VERSION("V.2.0");
+MODULE_VERSION("V.3.0");

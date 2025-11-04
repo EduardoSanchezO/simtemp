@@ -26,12 +26,18 @@ static const struct modversion_info ____versions[]
 __used __section(__versions) = {
 	{ 0xdd8f8694, "module_layout" },
 	{ 0xdd02ac5a, "misc_deregister" },
+	{ 0xa0c6befa, "hrtimer_cancel" },
+	{ 0xc5850110, "printk" },
 	{ 0x978f9593, "misc_register" },
+	{ 0xfbdfc558, "hrtimer_start_range_ns" },
+	{ 0x1ee7d3cd, "hrtimer_init" },
 	{ 0xdecd0b29, "__stack_chk_fail" },
 	{ 0xb44ad4b3, "_copy_to_user" },
 	{ 0x88db9f48, "__check_object_size" },
-	{ 0xc5850110, "printk" },
 	{ 0x656e4a6e, "snprintf" },
+	{ 0x837b7b09, "__dynamic_pr_debug" },
+	{ 0xdc21e866, "hrtimer_forward" },
+	{ 0x2ea2c95c, "__x86_indirect_thunk_rax" },
 	{ 0xfda9581f, "prandom_u32" },
 	{ 0xbdfb6dbb, "__fentry__" },
 };
@@ -39,4 +45,4 @@ __used __section(__versions) = {
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "E11CD6D7304453ADF856627");
+MODULE_INFO(srcversion, "098B1962AC24F74AC2CAAC6");
