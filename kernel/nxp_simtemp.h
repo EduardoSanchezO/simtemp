@@ -3,8 +3,12 @@
 
 #include <linux/miscdevice.h>
 
+#define SINE_TABLE_SIZE 200
+
 struct simtemp_dev {
     struct miscdevice miscdev;
+    unsigned int sample_count;
+    int mode; 
 };
 
 #endif

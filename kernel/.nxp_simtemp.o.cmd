@@ -854,6 +854,16 @@ deps_/home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o := \
   arch/x86/include/asm/smap.h \
   arch/x86/include/asm/extable.h \
   arch/x86/include/asm/uaccess_64.h \
+  include/linux/random.h \
+    $(wildcard include/config/arch/random.h) \
+  include/linux/once.h \
+  include/uapi/linux/random.h \
+  include/linux/irqnr.h \
+  include/uapi/linux/irqnr.h \
+  include/linux/prandom.h \
+  include/linux/siphash.h \
+    $(wildcard include/config/have/efficient/unaligned/access.h) \
+  arch/x86/include/asm/archrandom.h \
   /home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.h \
   include/linux/miscdevice.h \
   include/uapi/linux/major.h \

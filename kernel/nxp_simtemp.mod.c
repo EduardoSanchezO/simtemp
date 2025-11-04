@@ -27,11 +27,16 @@ __used __section(__versions) = {
 	{ 0xdd8f8694, "module_layout" },
 	{ 0xdd02ac5a, "misc_deregister" },
 	{ 0x978f9593, "misc_register" },
+	{ 0xdecd0b29, "__stack_chk_fail" },
+	{ 0xb44ad4b3, "_copy_to_user" },
+	{ 0x88db9f48, "__check_object_size" },
 	{ 0xc5850110, "printk" },
+	{ 0x656e4a6e, "snprintf" },
+	{ 0xfda9581f, "prandom_u32" },
 	{ 0xbdfb6dbb, "__fentry__" },
 };
 
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "53567F7E212C8ADDAC7DC8C");
+MODULE_INFO(srcversion, "E11CD6D7304453ADF856627");
