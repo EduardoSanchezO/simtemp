@@ -896,6 +896,11 @@ deps_/home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o := \
     $(wildcard include/config/x86/dev/dma/ops.h) \
     $(wildcard include/config/pci/domains.h) \
   include/linux/pm_wakeup.h \
+  include/linux/poll.h \
+  include/uapi/linux/poll.h \
+  arch/x86/include/generated/uapi/asm/poll.h \
+  include/uapi/asm-generic/poll.h \
+  include/uapi/linux/eventpoll.h \
 
 /home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o: $(deps_/home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o)
 

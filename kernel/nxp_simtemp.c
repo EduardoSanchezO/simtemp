@@ -7,7 +7,6 @@
 
 #include "nxp_simtemp.h"
 
-#define DEVICE_NAME "nxp_simtemp"
 
 static struct simtemp_dev simdev;
 
@@ -48,49 +47,97 @@ static int simtemp_generate_temp(int mode)
 
 static enum hrtimer_restart simtemp_timer_callback(struct hrtimer *timer)
 {
+    struct simtemp_sample s;
     int temp;
 
     temp = simtemp_generate_temp(simdev.mode);
     simdev.last_temp = temp;
     simdev.sample_count++;
 
-    pr_debug("nxp_simtemp: timer -> temp=%d mC sample=%u\n",
-             temp, simdev.sample_count);
+    s.temp_mC = temp;
+    s.timestamp_ns = ktime_get_ns();
+    s.flags = 0;
 
-    
+    mutex_lock(&simdev.lock);
+
+    if (simdev.count == SIMTEMP_RING_SIZE) {
+        simdev.tail = (simdev.tail + 1) % SIMTEMP_RING_SIZE;
+        simdev.count--;
+    }
+
+    simdev.buffer[simdev.head] = s;
+    simdev.head = (simdev.head + 1) % SIMTEMP_RING_SIZE;
+    simdev.count++;
+
+    mutex_unlock(&simdev.lock);
+
+    wake_up_interruptible(&simdev.wq);
+
     hrtimer_forward_now(timer, simdev.interval);
+    
     return HRTIMER_RESTART;
 }
 
-static ssize_t nxp_simtemp_read(struct file *file, char __user *buf, size_t count, loff_t *ppos);
 
-static const struct file_operations nxp_simtemp_fops = {
-    .owner = THIS_MODULE,
-    .read  = nxp_simtemp_read,
-};
+
 
 
 static ssize_t nxp_simtemp_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 {
     
-    char temp_str[32];
-    int len;
+    struct simtemp_sample sample;
     int ret;
 
     if (*ppos > 0)
         return 0; 
 
-    len = snprintf(temp_str, sizeof(temp_str), "%d\n", simdev.last_temp);
+    if (wait_event_interruptible(simdev.wq, simdev.count > 0))
+        return -ERESTARTSYS;
 
+    mutex_lock(&simdev.lock);
 
-    ret = copy_to_user(buf, temp_str, len);
+    if (simdev.count == 0) {
+        mutex_unlock(&simdev.lock);
+        return 0;
+    }
+    
+    sample = simdev.buffer[simdev.tail];
+    simdev.tail = (simdev.tail + 1) % SIMTEMP_RING_SIZE;
+    simdev.count--;
+
+    mutex_unlock(&simdev.lock);
+
+    if (count < sizeof(sample))
+        return -EINVAL;
+
+    ret = copy_to_user(buf, &sample, sizeof(sample));
     if (ret)
         return -EFAULT;
 
     
-    *ppos += len;
-    return len;
+    
+    return sizeof(sample);
 }
+
+static __poll_t nxp_simtemp_poll(struct file *file, poll_table *wait)
+{
+    __poll_t mask = 0;
+
+    poll_wait(file, &simdev.wq, wait);
+
+    mutex_lock(&simdev.lock);
+    if (simdev.count > 0)
+        mask |= POLLIN | POLLRDNORM;
+    mutex_unlock(&simdev.lock);
+
+    return mask;
+}
+
+static const struct file_operations nxp_simtemp_fops = {
+    .owner = THIS_MODULE,
+    .read  = nxp_simtemp_read,
+    .poll  = nxp_simtemp_poll,
+};
 
 
 
@@ -105,6 +152,13 @@ static int __init simtemp_init(void){
     simdev.sample_count = 0;
     simdev.mode = 1;
     simdev.last_temp = 0;
+
+    simdev.head = 0;
+    simdev.tail = 0;
+    simdev.count = 0;
+
+    mutex_init(&simdev.lock);
+    init_waitqueue_head(&simdev.wq);
 
     simdev.interval = ktime_set(0, TIMER_INTERVAL_MS * 1E6); 
     hrtimer_init(&simdev.timer, CLOCK_MONOTONIC, HRTIMER_MODE_REL);
@@ -135,4 +189,4 @@ module_exit(simtemp_exit);
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Eduardo Francisco Sanchez Ocampo");
 MODULE_DESCRIPTION("Temperature Simulation");
-MODULE_VERSION("V.3.0");
+MODULE_VERSION("V.4.0");

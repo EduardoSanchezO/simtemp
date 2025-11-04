@@ -31,18 +31,26 @@ __used __section(__versions) = {
 	{ 0x978f9593, "misc_register" },
 	{ 0xfbdfc558, "hrtimer_start_range_ns" },
 	{ 0x1ee7d3cd, "hrtimer_init" },
+	{ 0xd9a5ea54, "__init_waitqueue_head" },
+	{ 0x977f511b, "__mutex_init" },
 	{ 0xdecd0b29, "__stack_chk_fail" },
+	{ 0x92540fbf, "finish_wait" },
+	{ 0x8c26d495, "prepare_to_wait_event" },
+	{ 0x1000e51, "schedule" },
+	{ 0xfe487975, "init_wait_entry" },
 	{ 0xb44ad4b3, "_copy_to_user" },
-	{ 0x88db9f48, "__check_object_size" },
-	{ 0x656e4a6e, "snprintf" },
-	{ 0x837b7b09, "__dynamic_pr_debug" },
+	{ 0xa1c76e0a, "_cond_resched" },
 	{ 0xdc21e866, "hrtimer_forward" },
-	{ 0x2ea2c95c, "__x86_indirect_thunk_rax" },
+	{ 0x3eeb2322, "__wake_up" },
+	{ 0xb43f9365, "ktime_get" },
 	{ 0xfda9581f, "prandom_u32" },
+	{ 0x409bcb62, "mutex_unlock" },
+	{ 0x2ab7989d, "mutex_lock" },
+	{ 0x2ea2c95c, "__x86_indirect_thunk_rax" },
 	{ 0xbdfb6dbb, "__fentry__" },
 };
 
 MODULE_INFO(depends, "");
 
 
-MODULE_INFO(srcversion, "098B1962AC24F74AC2CAAC6");
+MODULE_INFO(srcversion, "99DD9B7469C07C91D159720");
