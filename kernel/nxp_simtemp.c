@@ -24,7 +24,7 @@ static const int sine_table[SINE_TABLE_SIZE] = {
 static int simtemp_generate_temp(int mode)
 {   
     int base = 43000;
-    int noise = (prandom_u32() % 200) - 100; // ±10 mV
+    int noise = (prandom_u32() % 2000) - 1000; // ±100 mV
     int i = simdev.sample_count % SINE_TABLE_SIZE;
     int sine_value = sine_table[i];
     int temp;
