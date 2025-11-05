@@ -8,7 +8,11 @@
 #include <linux/wait.h>
 #include <linux/workqueue.h>
 #include <linux/poll.h>
+#include <linux/types.h>
 
+#include "nxp_simtemp_ioctl.h"
+
+#define SIMTEMP_FLAG_ALERT   (1 << 1)
 #define DEVICE_NAME "nxp_simtemp"
 #define SINE_TABLE_SIZE 200
 #define TIMER_INTERVAL_MS 1000
@@ -24,17 +28,22 @@ struct simtemp_dev {
     struct miscdevice miscdev;
     struct hrtimer timer;
     struct mutex lock;
+    struct class *class;
+    struct device *device;
 
 
-    ktime_t interval;
-    int last_temp;
+    unsigned int sampling_ms;
+    int threshold_mC;
     unsigned int sample_count;
+    int alert_count;
     int mode; 
 
     struct simtemp_sample buffer[SIMTEMP_RING_SIZE];
     int head;
     int tail;
     int count;
+
+    bool threshold_crossed;
 
     wait_queue_head_t wq;
 };

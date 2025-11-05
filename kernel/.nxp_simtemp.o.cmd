@@ -901,6 +901,7 @@ deps_/home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o := \
   arch/x86/include/generated/uapi/asm/poll.h \
   include/uapi/asm-generic/poll.h \
   include/uapi/linux/eventpoll.h \
+  /home/vboxuser/Documents/simtemp/kernel/nxp_simtemp_ioctl.h \
 
 /home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o: $(deps_/home/vboxuser/Documents/simtemp/kernel/nxp_simtemp.o)
 
