@@ -1,0 +1,8 @@
+/ {
+    simtemp {
+        compatible = "virtual,simtemp";
+        sampling-ms = <1000>;
+        threshold-mC = <40000>;
+        mode = <1>;
+    };
+};
