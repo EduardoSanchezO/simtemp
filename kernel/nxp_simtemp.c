@@ -258,7 +258,7 @@ static int __init simtemp_init(void){
     simdev.miscdev.name  = DEVICE_NAME;
     simdev.miscdev.fops  = &nxp_simtemp_fops;
     
-    simdev.mode = 1;
+    simdev.mode = 2;
     simdev.head = simdev.tail = simdev.count = 0;
     simdev.alert_count = simdev.sample_count = 0;
 
