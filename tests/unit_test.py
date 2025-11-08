@@ -69,7 +69,7 @@ def test_sysfs_rw_operations():
 def test_cli_test_mode_pass():
 
     result = subprocess.run(
-        ["python3", CLI, "--test"],
+        ["sudo", "python3", CLI, "--test"],
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         universal_newlines=True,

@@ -10,7 +10,7 @@ if [ ! -d "$KDIR" ]; then
 fi
 make -C "$KDIR" M="$ROOT_DIR/kernel" modules
 
-echo "[BUILD] Kernel module built at $ROOT_DIR/kernel/simtemp.ko"
+echo "[BUILD] Kernel module built at $ROOT_DIR/kernel/nxp_simtemp.ko"
 
 echo "[BUILD] Checking Python CLI"
 CLI="$ROOT_DIR/user/cli/main.py"
